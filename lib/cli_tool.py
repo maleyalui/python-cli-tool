@@ -1,7 +1,7 @@
 # cli_tool.py
 
 import argparse
-from models import Task, User
+from lib.models import Task, User
 
 # Global dictionary to store users and their tasks
 users = {}
@@ -9,17 +9,30 @@ users = {}
 # TODO: Implement function to add a task for a user
 def add_task(args):
     # - Check if the user exists, if not, create one
+    if args.user not in users:
+        users[args.user] = User(args.user)
     # - Create a new Task with the given title
+    user = users[args.user]
+    new_task = Task(args.title)
     # - Add the task to the user's task list
-    pass
+    user.add_task(new_task)
+    
 
 # TODO: Implement function to mark a task as complete
 def complete_task(args):
     # - Look up the user by name
+    user = users.get(args.user)
+
+    if not user:
+        print(f"Error User `{args.user}` not found.")
     # - Look up the task by title
+    task = user.get_task_by_title(args.title)
     # - Mark the task as complete
+    if task:
+        task.complete()
+    else:
     # - Print appropriate error messages if not found
-    pass
+        print(f"Error: Task `{args.title}` not found for {args.user}.")
 
 # CLI entry point
 def main():

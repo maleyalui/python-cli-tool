@@ -5,13 +5,17 @@
 class Task:
     def __init__(self, title):
         # TODO: Assign the title
+        self.title = title
         # TODO: Set completed to False
-        pass
+        self.completed = False
+        
 
     def complete(self):
         # TODO: Mark the task as complete
+        self.completed = True
         # TODO: Print a confirmation message
-        pass
+        print(f"✅ Task '{self.title}' completed.")
+        
 
 # TODO: Define the User class
 # Each user has a name and a list of tasks
@@ -20,15 +24,22 @@ class Task:
 class User:
     def __init__(self, name):
         # TODO: Store the user's name
+        self.name = name
         # TODO: Initialize an empty list of tasks
+        self.tasks = []
         pass
 
     def add_task(self, task):
         # TODO: Add the task to the user's task list
+        self.tasks.append(task)
         # TODO: Print a message confirming the task was added
+        print(f"📌 Task '{task.title}' added to {self.name}.")
         pass
 
     def get_task_by_title(self, title):
         # TODO: Search for a task by its title in the user's task list
+          for task in self.tasks:
         # TODO: Return the matching task or None
-        pass
+             if task.title == title:
+                    return task
+          return None

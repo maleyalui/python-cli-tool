@@ -1,192 +1,124 @@
+## Project Structure
+``` bash
+ python-cli-tool/
+ │
+ ├── lib/
+ │   ├── models.py        # Task and User classes
+ │   └── cli_tool.py      # CLI entry point
+ │
+ ├── testing/
+ │   └── test_cli_tool.py # Pytest test suite
+ │
+ ├── pytest.ini
+ └── README.md
+ ```
+## Installation
 
-# Module Lab: Building a Python Command-Line Interface Tool
+ Make sure you have Python 3.12+ installed.
 
-## Learning Goals
+## Check your version:
+  ```bash
+ python --version
+ ```
+ If python is not recognized, you may need:
+ ``` bash
+ sudo apt install python-is-python
+ ```
 
-- Build modular and user-friendly command-line applications using `argparse`.
-- Apply object-oriented programming (OOP) to map real-world objects to CLI commands.
-- Validate user input and provide helpful feedback.
-- Structure CLI tools for maintainability and scalability.
+## How to Run the CLI
 
-## Introduction
+ ## Add a task
 
-In this lab, you'll design and implement a Python Command-Line Interface (CLI) tool that models real-world behavior using OOP. You'll use Python's built-in `argparse` module to define commands, and object-oriented classes to manage task-related actions.
+  ``` bash
+ python -m lib.cli_tool add-task Alice "Submit report"
+  ```
 
-The CLI tool will allow users to:
+ # Output:
 
-- Add tasks to a user account via `add-task`
-- Mark tasks as complete via `complete-task`
-- Display feedback directly in the terminal
+  ``` bash
+ 📌 Task 'Submit report' added to Alice.
+  ```
 
-This lab combines CLI architecture with OOP principles to help you build intuitive and testable developer tools.
+ ## Complete a Task
 
-## Setup Instructions
+ ``` bash
+ python -m lib.cli_tool complete-task Alice "Submit report"
+ ```
 
-### Fork and Clone the Repository
-
-1. Go to the provided GitHub repository link.
-2. Fork the repository to your GitHub account.
-3. Clone the forked repository to your local machine using:
-
-```bash
-git clone <repo-url>
-cd module-lab-python-cli-tool
+ ## Output:
+    ``` bash
+ ✅ Task 'Submit report' completed.
 ```
+## How It Works
+ # Task Class
+  # Stores:
 
-### Install Python and Dependencies
+        title
+        completed status (default: False)
 
-Ensure Python is installed:
+   # Method:
+        complete() → marks task complete and prints confirmation
 
-```bash
-python --version
-```
+ # User Class
 
-Optionally, create and activate a virtual environment:
+   # Stores:
+        name
+        list of tasks
 
-```bash
-python -m venv venv
-source venv/bin/activate  # macOS/Linux
-venv\Scripts\activate   # Windows
-```
+   # Methods:
+      add_task(task)
+      get_task_by_title(title)
 
-Install dependencies:
+ # CLI (cli_tool.py)
+     Uses Python’s argparse
+   # Supports subcommands:
+        add-task    
+        complete-task
 
-```bash
-pip install -r requirements.txt
-```
+## Running Tests
 
----
+ This project uses pytest.
 
-## Tasks
+ Install pytest if needed:
+ ``` bash
+ pip install pytest
+ ```
+ Run tests:
+ ``` bash
+ pytest
+ ```
+ Expected output:
+ ``` bash
+ 2 passed
+  ```
+## ⚠️ Notes
 
-### Task 1: Define the Problem
+ Tasks are stored in memory only.
 
-Build a CLI tool that allows users to:
+ Data resets every time the program exits.
 
-- Add tasks to their name
-- Mark tasks as complete
-- See helpful feedback after actions
+ Future improvements could include:
+     JSON file persistence
+     Task listing command
+     Task deletion
+     Due dates
+     Priority levels
 
-The tool should simulate how users interact with a task manager, mapping commands to behavior using classes.
+## 📌 Future Improvements
 
----
+ Persistent storage (JSON or database)
 
-### Task 2: Determine the Design
+ List all tasks per user
 
-Your application will be split into:
+ Delete tasks
 
-- A `Task` class to represent individual tasks
-- A `User` class to group tasks under a user's name
-- A CLI controller using `argparse` with `subparsers` to route actions
+ Edit tasks
 
-This design keeps your logic modular, object-oriented, and easy to extend.
+ Task priority system
 
----
+ User authentication
 
-### Task 3: Develop the CLI Tool
+##  Author
 
-#### Step 1: Define Your Classes in `lib/models.py`
+ Luis Maleya
 
-```python
-class Task:
-    def __init__(self, title):
-        self.title = title
-        self.completed = False
-
-    def complete(self):
-        self.completed = True
-        print(f"✅ Task '{self.title}' completed.")
-
-class User:
-    def __init__(self, name):
-        self.name = name
-        self.tasks = []
-
-    def add_task(self, task):
-        self.tasks.append(task)
-        print(f"📌 Task '{task.title}' added to {self.name}.")
-```
-
-#### Step 2: Create the CLI in `lib/cli_tool.py`
-
-```python
-import argparse
-from lib.models import Task, User
-
-users = {}
-
-def add_task(args):
-    user = users.get(args.user) or User(args.user)
-    users[args.user] = user
-    task = Task(args.title)
-    user.add_task(task)
-
-def complete_task(args):
-    user = users.get(args.user)
-    if user:
-        for task in user.tasks:
-            if task.title == args.title:
-                task.complete()
-                return
-        print("❌ Task not found.")
-    else:
-        print("❌ User not found.")
-
-def main():
-    parser = argparse.ArgumentParser(description="Task Manager CLI")
-    subparsers = parser.add_subparsers()
-
-    add_parser = subparsers.add_parser("add-task", help="Add a new task")
-    add_parser.add_argument("user")
-    add_parser.add_argument("title")
-    add_parser.set_defaults(func=add_task)
-
-    complete_parser = subparsers.add_parser("complete-task", help="Complete a task")
-    complete_parser.add_argument("user")
-    complete_parser.add_argument("title")
-    complete_parser.set_defaults(func=complete_task)
-
-    args = parser.parse_args()
-    if hasattr(args, "func"):
-        args.func(args)
-    else:
-        parser.print_help()
-
-if __name__ == "__main__":
-    main()
-```
-
----
-
-### Task 4: Run and Test the CLI Tool
-
-```bash
-# Add a task
-python lib/cli_tool.py add-task Alice "Write unit tests"
-
-# Complete a task
-python lib/cli_tool.py complete-task Alice "Write unit tests"
-```
-
----
-
-## Best Practices
-
-- Use `argparse` to guide the user experience.
-- Validate input with helpful error messages.
-- Keep CLI and OOP logic modular and separated.
-- Document your script and commands clearly in the README.
-- Use the `__main__` guard to make your CLI script reusable.
-
----
-
-## Conclusion
-
-After completing this lab, you will:
-
-✅ Build structured and modular CLI tools in Python  
-✅ Map real-world entities using object-oriented design  
-✅ Create terminal experiences with helpful input/output  
-✅ Apply argparse and OOP to real development workflows
-
-These skills help you build maintainable CLI tools that scale with complexity and support real-world use cases.
